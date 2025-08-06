@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Bulakan–Malolos Fare & Change Calculator (Matrix Accurate)</title>
+<style>
+  :root { --bg:#0f172a; --card:#111827; --muted:#94a3b8; --fg:#e5e7eb; --accent:#22d3ee; }
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+  body{margin:0;background:linear-gradient(180deg,#0b1220,#0f172a);color:var(--fg)}
+  .wrap{max-width:980px;margin:32px auto;padding:16px}
+  .card{background:var(--card);border:1px solid #1f2937;border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35);margin-bottom:18px}
+  h1{margin:0 0 8px;font-size:clamp(22px,3vw,30px)}
+  h2{margin:0 0 4px;font-size:clamp(18px,2.5vw,22px)}
+  p.hint{color:var(--muted);margin:0 0 14px}
+  label{display:block;color:#cbd5e1;font-size:13px;margin:0 0 6px}
+  select,input{width:100%;padding:10px;border-radius:12px;background:#0b1020;color:var(--fg);border:1px solid #253048}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .btn{cursor:pointer;background:var(--accent);border:0;color:#0b1020;font-weight:700;padding:10px 14px;border-radius:12px}
+  .row{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:10px}
+  .row > div{flex:1 1 220px}
+  .kpis{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .kpi{background:#0b1020;border:1px solid #253048;border-radius:12px;padding:12px}
+  .kpi h4{margin:0 0 6px;color:#a3bffa;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .kpi p{margin:0;font-size:22px}
+  .note{color:#94a3b8;font-size:13px;margin-top:8px}
+  @media (max-width:800px){ .grid{grid-template-columns:1fr} .kpis{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Fare & Change Calculator</h1>
+    <p class="hint">Matrix-accurate fares. Separate tools for each direction. Base Regular ₱13 / Discounted ₱11, then +₱2 for every stop after the 4th, capped at ₱25/₱23.</p>
+  </div>
+
+  <!-- Bulakan -> Malolos -->
+  <div class="card" id="forward">
+    <h2>Bulakan → Malolos (origin: Bagumbayan)</h2>
+    <p class="hint">Pick your destination in Malolos.</p>
+    <div class="grid">
+      <div>
+        <label>Destination</label>
+        <select id="destForward"></select>
+      </div>
+      <div>
+        <label>Fare Type</label>
+        <select id="typeForward">
+          <option value="regular">Regular</option>
+          <option value="discounted">Discounted</option>
+        </select>
+      </div>
+      <div>
+        <label>Passengers (1–5)</label>
+        <input id="paxForward" type="number" min="1" max="5" value="1">
+      </div>
+      <div>
+        <label>Bill</label>
+        <select id="billForward">
+          <option value="20">₱20</option>
+          <option value="50">₱50</option>
+          <option value="100" selected>₱100</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <button class="btn" id="btnForward">Calculate</button>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><h4>Fare per Person</h4><p id="perForward">₱0</p></div>
+      <div class="kpi"><h4>Total Fare</h4><p id="totalForward">₱0</p></div>
+      <div class="kpi"><h4>Change / Short</h4><p id="changeForward">₱0</p></div>
+    </div>
+    <p class="note">Bagumbayan → (San Jose, Maysantol, San Nicolas, Pitpitan) = 13/11 → then every next stop +2 up to max 25/23.</p>
+  </div>
+
+  <!-- Malolos -> Bulakan -->
+  <div class="card" id="reverse">
+    <h2>Malolos → Bulakan (origin: Sto. Rosario)</h2>
+    <p class="hint">Pick your destination in Bulakan.</p>
+    <div class="grid">
+      <div>
+        <label>Destination</label>
+        <select id="destReverse"></select>
+      </div>
+      <div>
+        <label>Fare Type</label>
+        <select id="typeReverse">
+          <option value="regular">Regular</option>
+          <option value="discounted">Discounted</option>
+        </select>
+      </div>
+      <div>
+        <label>Passengers (1–5)</label>
+        <input id="paxReverse" type="number" min="1" max="5" value="1">
+      </div>
+      <div>
+        <label>Bill</label>
+        <select id="billReverse">
+          <option value="20">₱20</option>
+          <option value="50">₱50</option>
+          <option value="100" selected>₱100</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <button class="btn" id="btnReverse">Calculate</button>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><h4>Fare per Person</h4><p id="perReverse">₱0</p></div>
+      <div class="kpi"><h4>Total Fare</h4><p id="totalReverse">₱0</p></div>
+      <div class="kpi"><h4>Change / Short</h4><p id="changeReverse">₱0</p></div>
+    </div>
+    <p class="note">Sto. Rosario → (San Juan, Atlag, Bagna, Panasahan) = 13/11 → then every next stop +2 up to max 25/23.</p>
+  </div>
+</div>
+
+<script>
+/* ---------- Ordered stops ---------- */
+const FORWARD_STOPS = [
+  // Bagumbayan origin → Malolos
+  "San Jose","Maysantol","San Nicolas","Pitpitan",
+  "Mambog","Matimbo","Panasahan","Bagna","Atlag","San Juan","Sto. Rosario"
+];
+const REVERSE_STOPS = [
+  // Sto. Rosario origin → Bulakan
+  "San Juan","Atlag","Bagna","Panasahan",
+  "Matimbo","Mambog","Pitpitan","San Nicolas","Maysantol","San Jose","Bagumbayan"
+];
+
+/* ---------- Utilities ---------- */
+function php(n){ return `₱${Number(n).toLocaleString('en-PH')}`; }
+
+// Matrix-aligned: first 4 stops = base; thereafter +2 per additional stop; cap at base+12 (i.e., ₱25/₱23)
+function fareByIndex(idx, type){
+  if (idx < 0) return 0;
+  const base = (type === 'regular') ? 13 : 11;
+  const extraStops = Math.max(0, idx - 3); // idx=0..3 -> 0 extra; idx=4 -> 1 extra (+2)
+  const add = Math.min(12, 2 * extraStops); // cap at +12
+  return base + add;
+}
+
+/* ---------- Forward calculator ---------- */
+const destF = document.getElementById('destForward');
+FORWARD_STOPS.forEach((name,i)=>{
+  const o = document.createElement('option');
+  o.value = i; o.textContent = name; destF.appendChild(o);
+});
+const typeF = document.getElementById('typeForward');
+const paxF  = document.getElementById('paxForward');
+const billF = document.getElementById('billForward');
+const perF  = document.getElementById('perForward');
+const totF  = document.getElementById('totalForward');
+const chgF  = document.getElementById('changeForward');
+
+function calcForward(){
+  const idx = parseInt(destF.value,10);     // 0 = San Jose ... 10 = Sto. Rosario
+  const type = typeF.value;
+  const pax = Math.max(1, Math.min(5, parseInt(paxF.value||'1',10)));
+  paxF.value = pax;
+
+  const per = fareByIndex(idx, type);
+  const total = per * pax;
+  const bill = parseInt(billF.value,10);
+
+  perF.textContent = php(per);
+  totF.textContent = php(total);
+
+  const diff = bill - total;
+  chgF.textContent = diff >= 0 ? `${php(diff)} (change)` : `${php(-diff)} (short)`;
+}
+document.getElementById('btnForward').addEventListener('click', calcForward);
+
+/* ---------- Reverse calculator ---------- */
+const destR = document.getElementById('destReverse');
+REVERSE_STOPS.forEach((name,i)=>{
+  const o = document.createElement('option');
+  o.value = i; o.textContent = name; destR.appendChild(o);
+});
+const typeR = document.getElementById('typeReverse');
+const paxR  = document.getElementById('paxReverse');
+const billR = document.getElementById('billReverse');
+const perR  = document.getElementById('perReverse');
+const totR  = document.getElementById('totalReverse');
+const chgR  = document.getElementById('changeReverse');
+
+function calcReverse(){
+  const idx = parseInt(destR.value,10);     // 0 = San Juan ... 10 = Bagumbayan
+  const type = typeR.value;
+  const pax = Math.max(1, Math.min(5, parseInt(paxR.value||'1',10)));
+  paxR.value = pax;
+
+  const per = fareByIndex(idx, type);
+  const total = per * pax;
+  const bill = parseInt(billR.value,10);
+
+  perR.textContent = php(per);
+  totR.textContent = php(total);
+
+  const diff = bill - total;
+  chgR.textContent = diff >= 0 ? `${php(diff)} (change)` : `${php(-diff)} (short)`;
+}
+document.getElementById('btnReverse').addEventListener('click', calcReverse);
+
+/* Initial compute */
+calcForward();
+calcReverse();
+</script>
+</body>
+</html>
